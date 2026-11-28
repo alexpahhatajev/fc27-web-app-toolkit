@@ -441,8 +441,45 @@ html.fc27-grid .fc27-club-players .listFUTItem .entityContainer {
   pointer-events: none;
 }
 
+/* SBC score (card-info.js): EA's gem icon and mint pill, centered on the drawn bottom edge of the card. */
+.fc27-card-gem {
+  position: absolute;
+  bottom: calc(6% - 0.7em);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0 4px 0 3px;
+  border: 1px solid rgba(21, 22, 22, 0.35);
+  border-radius: 999px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: rgb(21, 22, 22);
+  background: rgb(158, 255, 198);
+  pointer-events: none;
+}
+
+.fc27-card-gem::before {
+  content: "";
+  width: 1.1em;
+  height: 1.1em;
+  background: url("https://www.ea.com/ea-sports-fc/ultimate-team/web-app/images/sbc/dustpoint.png") center / contain no-repeat;
+}
+
+/* Not in the Squads section, and not in a score SBC's work area, where EA shows the same value under each card. */
+.ut-tab-bar-view:has(.ut-tab-bar-item.icon-squad.selected) .fc27-card-gem,
+.ut-one-click-sbc-work-area-item-view .fc27-card-gem {
+  display: none;
+}
+
 .small.player.item .fc27-card-info,
-.small.player.item .fc27-card-league {
+.small.player.item .fc27-card-league,
+.small.player.item .fc27-card-gem {
   font-size: 7px;
 }
 
@@ -452,7 +489,8 @@ html.fc27-grid .fc27-club-players .listFUTItem .entityContainer {
 }
 
 .large.player.item .fc27-card-info,
-.large.player.item .fc27-card-league {
+.large.player.item .fc27-card-league,
+.large.player.item .fc27-card-gem {
   font-size: 10px;
 }
 
@@ -864,10 +902,44 @@ html.fc27-grid .fc27-club-players .listFUTItem .entityContainer {
 
 /* Club > Players: "Sort by BIN" before the app's Search button, and each checked card's lowest Buy Now as a
    pill on the card (club-sort.js). */
-.fc27-club-players .ut-list-header-action:has(> .fc27-club-sort) {
+.fc27-club-players .ut-list-header-action:has(> .fc27-club-sort),
+.fc27-club-players .ut-list-header-action:has(> .fc27-club-gems) {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* SBC score of the club and of its gold cards (club-gems.js), first in the header: EA's gem icon in its mint pill. */
+.fc27-club-gems {
+  order: -1;
+  display: flex;
+  gap: 6px;
+}
+
+.fc27-club-gems-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  white-space: nowrap;
+  color: rgb(21, 22, 22);
+  background: rgb(158, 255, 198);
+}
+
+.fc27-club-gems-pill::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: url("https://www.ea.com/ea-sports-fc/ultimate-team/web-app/images/sbc/dustpoint.png") center / contain no-repeat;
+}
+
+.fc27-club-gems-label {
+  font-weight: 400;
+  opacity: 0.75;
 }
 
 .fc27-club-bin {

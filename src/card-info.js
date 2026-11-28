@@ -1,10 +1,12 @@
-// Shows alternative positions, skill moves and weak foot on the right side of every player card,
-// and the league above it.
+// Shows alternative positions, skill moves and weak foot on the right side of every player card, the league
+// above it and the SBC score (EA's gem value, sbsScore) below it. content.css hides the gem in the Squads section
+// and in a score SBC's work area, where EA shows it under each card.
 // Runs in the page world and hooks renderItem of UTPlayerItemView and of every subclass that overrides it
 // (small, large and squad cards); decorate() replaces its own overlay, so a double call is harmless.
 (() => {
   const INFO_CLASS = "fc27-card-info";
   const LEAGUE_CLASS = "fc27-card-league";
+  const GEM_CLASS = "fc27-card-gem";
 
   const rgb = (c) => (c ? `rgb(${c.r}, ${c.g}, ${c.b})` : null);
 
@@ -33,7 +35,7 @@
   // position (set by renderPosition); otherwise the player's main position. It is left out of the boxes.
   function decorate(root, item, ctx, shownPosition) {
     if (!root) return;
-    root.querySelectorAll(`:scope > .${INFO_CLASS}, :scope > .${LEAGUE_CLASS}`).forEach((el) => el.remove());
+    root.querySelectorAll(`:scope > .${INFO_CLASS}, :scope > .${LEAGUE_CLASS}, :scope > .${GEM_CLASS}`).forEach((el) => el.remove());
     // Empty squad slots get a placeholder item that the app itself treats as not valid.
     if (!item || typeof item.getSkillMoves !== "function" || (typeof item.isValid === "function" && !item.isValid())) return;
 
@@ -55,6 +57,14 @@
       const abbr = UTLocalizationUtil.leagueIdToAbbr5(item.leagueId, services.Localization);
       league.textContent = item.gender === 1 ? `W ${abbr}` : abbr;
       root.append(league);
+    }
+
+    if (item.sbsScore > 0) {
+      const gem = document.createElement("div");
+      gem.className = GEM_CLASS;
+      gem.textContent = item.sbsScore.toLocaleString("en-US");
+      gem.title = "SBC score";
+      root.append(gem);
     }
   }
 

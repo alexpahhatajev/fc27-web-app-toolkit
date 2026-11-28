@@ -64,11 +64,16 @@ Two buttons in the header, remembered per browser profile:
 
 ### Player cards
 
-Every player card shows, on its right edge, in the card's own colors:
+Every player card shows:
 
-- the alternative positions;
-- skill moves and weak foot;
-- the league, with "W" in front for women's leagues.
+- **Right edge**, in the card's own colors: the alternative positions, then skill moves and weak foot.
+- **Above the card:** the league, with "W" in front for women's leagues.
+- **Below the card:** the **SBC score** (the gem value score SBCs count) in a mint pill with EA's gem icon. It is
+  hidden in the Squads section, and in a score SBC's work area, where EA shows the same value under each card.
+
+Club > Players shows, before Sort by BIN, the SBC score of the whole club (**All**) and of its gold cards
+(**Gold**: regular gold cards only, without special cards, Icons and Heroes). Both count every club player, whatever the list's filter
+shows, and are counted again when the list opens or a player leaves it.
 
 ### Prices
 
@@ -242,6 +247,7 @@ A panel above Reset and Search on Search the Transfer Market. It repeats the sea
 | `src/shortcuts.js` | Keyboard shortcuts and the Shortcuts window |
 | `src/club-list.js` | Club > Players grid page size and arrow keys |
 | `src/club-sort.js` | Sort by BIN |
+| `src/club-gems.js` | Club SBC score totals |
 | `src/sniper.js` | Sniper and the Rating filter |
 | `src/transfer-list.js` | Transfer List profit labels |
 | `src/sbc-helper.js` | SBC Auto fill |

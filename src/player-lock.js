@@ -41,8 +41,12 @@
   const isOwnedPlayer = (item) => item && typeof item.isPlayer === "function" && item.isPlayer() && item.id > 0;
 
   // The panel row, first in the panel's own list of actions, drawn like the app's rows.
+  // The panel's own list of actions: the List on Transfer Market section nests a button group of its own.
+  const QUICK_LIST = ".ut-quick-list-panel-view";
+
   function decoratePanel(root, item) {
-    const group = root && root.querySelector(".ut-button-group");
+    if (root) root.querySelectorAll(`${QUICK_LIST} .${ROW_CLASS}`).forEach((el) => el.remove());
+    const group = root && [...root.querySelectorAll(".ut-button-group")].find((g) => !g.closest(QUICK_LIST));
     let row = group && group.querySelector(`:scope > .${ROW_CLASS}`);
     if (!group || !isOwnedPlayer(item)) {
       if (row) row.remove();
