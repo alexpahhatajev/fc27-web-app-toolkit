@@ -1279,3 +1279,506 @@ html:not(.fc27-grid) .fc27-club-players .fc27-club-bin {
   -webkit-mask: var(--fc27-lock-closed) center / 14px 14px no-repeat;
   mask: var(--fc27-lock-closed) center / 14px 14px no-repeat;
 }
+
+/* "Gallery" entry in the left menu (gallery.js), above Shortcuts: a framed-picture outline in the menu's icon size. */
+.fc27-gallery-tab {
+  order: 7;
+}
+
+.fc27-gallery-tab::before {
+  content: "";
+  display: block;
+  height: 24px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 16l5-5 4 4 3-3 6 6'/%3E%3Ccircle cx='15.5' cy='8.5' r='1.5'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 16l5-5 4 4 3-3 6 6'/%3E%3Ccircle cx='15.5' cy='8.5' r='1.5'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
+}
+
+/* Gallery window (gallery.js): the Shortcuts window's panel, wide, with the set grid scrolling inside. */
+.fc27-gallery-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.fc27-gallery-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(1180px, calc(100vw - 32px));
+  height: calc(100vh - 48px);
+  padding: 20px 22px;
+  box-sizing: border-box;
+  color: #fcfcfc;
+  background: #151d29;
+  border: 1px solid rgba(222, 222, 216, 0.15);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  font-size: 14px;
+}
+
+.fc27-gallery-head,
+.fc27-gallery-detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.fc27-gallery-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.fc27-gallery-title {
+  font-size: 1.3em;
+  font-weight: 700;
+}
+
+.fc27-gallery-detail-name {
+  font-size: 1.2em;
+  font-weight: 700;
+}
+
+.fc27-gallery-where,
+.fc27-gallery-summary,
+.fc27-gallery-status {
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+.fc27-gallery-status:empty {
+  display: none;
+}
+
+.fc27-gallery-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 1;
+}
+
+.fc27-gallery-error {
+  color: #ff9a8b;
+}
+
+.fc27-gallery-scanbar {
+  flex: 1;
+  max-width: 320px;
+  height: 6px;
+  background: rgba(252, 252, 252, 0.12);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.fc27-gallery-scanbar > div {
+  height: 100%;
+  background: #23badc;
+}
+
+.fc27-gallery-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.fc27-gallery-dialog button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.fc27-gallery-primary,
+.fc27-gallery-secondary {
+  padding: 8px 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 4px;
+}
+
+.fc27-gallery-primary {
+  color: #151d29;
+  background: #fcfcfc;
+}
+
+.fc27-gallery-secondary {
+  color: #fcfcfc;
+  background: rgba(252, 252, 252, 0.12);
+}
+
+.fc27-gallery-filters {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.fc27-gallery-chips {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fc27-gallery-chip {
+  padding: 5px 12px;
+  color: #fcfcfc;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(222, 222, 216, 0.2);
+  border-radius: 999px;
+}
+
+.fc27-gallery-chip:hover {
+  border-color: rgba(222, 222, 216, 0.5);
+}
+
+.fc27-gallery-chip[aria-pressed="true"] {
+  color: #151d29;
+  background: #fcfcfc;
+  border-color: #fcfcfc;
+}
+
+.fc27-gallery-search {
+  width: 200px;
+  padding: 7px 10px;
+  color: #fcfcfc;
+  font: inherit;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(222, 222, 216, 0.2);
+  border-radius: 4px;
+}
+
+.fc27-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-auto-rows: max-content;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.fc27-gallery-set {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  color: #fcfcfc;
+  text-align: left;
+  background: rgb(35, 49, 68);
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.fc27-gallery-set:hover {
+  border-color: rgba(222, 222, 216, 0.35);
+}
+
+.fc27-gallery-set-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fc27-gallery-set-name {
+  font-weight: 700;
+}
+
+.fc27-gallery-set-count {
+  font-size: 13px;
+}
+
+.fc27-gallery-set-score,
+.fc27-gallery-set-note,
+.fc27-gallery-set-foot {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.fc27-gallery-set-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.fc27-gallery-meter {
+  height: 6px;
+  background: rgba(252, 252, 252, 0.12);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.fc27-gallery-meter > div {
+  height: 100%;
+  background: #23badc;
+}
+
+/* A complete set takes EA's mint color, the one of the SBC score pill. */
+.fc27-gallery-meter > div.is-complete {
+  background: rgb(158, 255, 198);
+}
+
+.fc27-gallery-grade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  font-weight: 800;
+  color: rgba(252, 252, 252, 0.6);
+  background: rgba(252, 252, 252, 0.1);
+  border-radius: 5px;
+}
+
+.fc27-gallery-grade[data-grade],
+.fc27-gallery-grade-cell.is-reached .fc27-gallery-grade {
+  color: rgb(21, 22, 22);
+  background: rgb(158, 255, 198);
+}
+
+.fc27-gallery-grade[data-grade="S"] {
+  background: #f3d58a;
+}
+
+.fc27-gallery-grades {
+  display: flex;
+  gap: 8px;
+}
+
+.fc27-gallery-grade-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  background: rgb(35, 49, 68);
+  border-radius: 6px;
+}
+
+.fc27-gallery-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-items: start;
+}
+
+.fc27-gallery-table {
+  background: rgb(35, 49, 68);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.fc27-gallery-table-title {
+  padding: 10px 14px;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(222, 222, 216, 0.15);
+}
+
+.fc27-gallery-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 0.9fr) 64px;
+  gap: 10px;
+  padding: 7px 14px;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(222, 222, 216, 0.08);
+}
+
+.fc27-gallery-row.is-counted {
+  background: rgba(158, 255, 198, 0.08);
+}
+
+.fc27-gallery-row.has-action {
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 0.9fr) 64px 104px;
+  align-items: center;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.fc27-gallery-row.is-planned {
+  background: rgba(35, 186, 220, 0.12);
+}
+
+.fc27-gallery-action {
+  text-align: right;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.fc27-gallery-buy {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #151d29;
+  background: #fcfcfc;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.fc27-gallery-buy.is-secondary {
+  color: #fcfcfc;
+  background: rgba(252, 252, 252, 0.12);
+}
+
+.fc27-gallery-buy:disabled,
+.fc27-gallery-primary:disabled,
+.fc27-gallery-secondary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.fc27-gallery-bought {
+  font-weight: 700;
+  color: rgb(158, 255, 198);
+}
+
+.fc27-gallery-rating {
+  font-weight: 700;
+}
+
+.fc27-gallery-name,
+.fc27-gallery-rarity {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fc27-gallery-rarity {
+  opacity: 0.65;
+}
+
+.fc27-gallery-score {
+  text-align: right;
+  font-weight: 700;
+}
+
+.fc27-gallery-empty {
+  padding: 16px;
+  opacity: 0.7;
+}
+
+/* Gallery Token balance in the header, after EA's own event token; same size and spacing as EA's currencies. */
+.fc27-gallery-token {
+  display: flex;
+  align-items: center;
+  margin-right: 8px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.fc27-gallery-token-icon {
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+}
+
+.fc27-gallery-token-label {
+  margin-left: 4px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.fc27-gallery-market:not(:first-child) {
+  margin-top: 4px;
+}
+
+/* Gallery bonus tags reached by a set, and the First Owner mark on collected cards. */
+.fc27-gallery-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.fc27-gallery-tag {
+  padding: 4px 8px;
+  font-size: 12px;
+  background: rgb(35, 49, 68);
+  border-radius: 4px;
+}
+
+.fc27-gallery-tag b {
+  color: rgb(158, 255, 198);
+}
+
+.fc27-gallery-note {
+  flex-basis: 100%;
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+.fc27-gallery-fo {
+  display: inline-block;
+  width: 16px;
+  margin-right: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  vertical-align: 1px;
+  border-radius: 3px;
+}
+
+.fc27-gallery-fo[data-fo="yes"] {
+  color: #151d29;
+  background: #f3d58a;
+}
+
+.fc27-gallery-fo[data-fo="unknown"] {
+  color: #fcfcfc;
+  background: rgba(252, 252, 252, 0.15);
+}
+
+/* Gallery: the "After buying" choice and fut.gg's cheapest lineup per grade (spans both columns). */
+.fc27-gallery-after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85em;
+}
+
+.fc27-gallery-after > span {
+  opacity: 0.7;
+}
+
+.fc27-gallery-span {
+  grid-column: 1 / -1;
+}
+
+.fc27-gallery-lineup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fc27-gallery-lineup:empty {
+  display: none;
+}
+
+.fc27-gallery-lineup-bar,
+.fc27-gallery-lineup-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.fc27-gallery-lineup-label {
+  font-weight: 700;
+}
+
+.fc27-gallery-lineup-summary > span {
+  flex: 1;
+  font-size: 0.85em;
+  opacity: 0.85;
+}

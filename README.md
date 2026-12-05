@@ -156,6 +156,60 @@ required score works, from Gold Re-Roll's 1,250 to 20,000 and more.
 Store > Packs > My Packs gets a header with the number of packs and a filter chip per pack name, each with its
 count. A chip shows only that pack; **All** shows every pack again.
 
+### FUT Gallery
+
+![FUT Gallery window with set progress](docs/screenshots/gallery.png)
+
+**Gallery** in the left menu opens a window with every FUT Gallery set. The Web App has no Gallery of its own, so
+placing cards and grading stay in the game; the window shows where each set stands and buys missing cards when
+you click.
+
+- **Sets** (rule, players needed, grade thresholds, tokens) and **bonus tags** come from fut.gg's public Gallery
+  and tags pages, read again every 12 hours.
+- **Collected cards and scores** come from EA: the Web App's server marks every card as collected or not and sends
+  its Gallery score, also for cards you have sold or used in an SBC.
+- **Score:** the base score of the placed cards plus every bonus tag they reach. A tag that reaches a tier's card
+  count adds that tier's percentage of the matching cards' scores, rounded down. First Owner is the largest: 5
+  First Owner cards add +150% of their scores, 10 add +300%, 20 add +500%. The window picks the cards to place
+  with the highest total it finds (First Owner cards often beat higher-scoring bought ones) and highlights them;
+  placing them stays in the game.
+- **First Owner** is read from your club (a card with one owner: packed, SBC, objective or reward) and remembered
+  per account, because EA does not send it for cards that have left the club. Cards that left before the
+  extension saw them show **?** and count as not First Owner. First Owner cards show **1**.
+- **Set card:** collected count against the players needed, the score with its bonus, the grade that score
+  reaches and what the next grade needs, and the set's tokens. In a set, the tags reached show with their card
+  count, percentage and bonus.
+- **Before a scan** a set counts only the cards in your club now (**Club only**).
+- **Collected check:** when a set opens, after a fut.gg lineup loads, and before every price check or buy, the
+  window asks EA again whether the shown missing cards are collected (one concept search per 30 cards, no market
+  search). A card collected after the last scan shows as collected and is never priced or bought.
+- **Scan this set** in a set and **Scan all** list every card of the set's clubs, leagues or rarities with EA's
+  concept search (no market search), one page every 0.9 seconds, and show the collected and not collected cards.
+  A league scan also covers the club sets of that league; Scan all does leagues first and skips what was scanned in
+  the last hour. Results are kept per account.
+- **Men or Women** sets include the women's team of the same name. Holographics and Starter Set are not tracked
+  yet.
+- **Price** on a not collected card checks its lowest Buy Now (the same check as Lowest BIN). **Buy** then buys
+  the cheapest listing of that exact card at or under the checked price, within 5 minutes of the check, and sends
+  it to your club.
+- **Find cheapest** checks the lowest Buy Now of the lowest-score missing cards (the open slots plus 4, at most 20)
+  and plans the cheapest ones that fill the open slots; they move to the top of the list. **Buy plan** buys them.
+  It fills slots, not grades, and bought cards are never First Owner. **Stop** ends a run after the current card.
+- **After buying:** **Keep in club** (default) or **Relist at price paid**: the card goes to your club first (it
+  counts in the Gallery once it has been in your club), then is listed again for an hour at the price it cost.
+  EA keeps 5% when it sells.
+- **fut.gg lineup** in a set reads fut.gg's cheapest lineup for each grade (D to S, with fut.gg's coin cost) from
+  the set's fut.gg page. The chosen grade's cards show as Collected or with Price/Buy and fut.gg's price.
+  **Buy all missing** checks the lowest Buy Now of every missing card, then **Confirm: buy N for X** buys them all
+  in one run. A card whose listing sells first is priced again once and bought if it costs at most 20% more;
+  the rest are named at the end. fut.gg's prices can be far below the market (commons ran 2-3x higher), so the
+  confirmation shows the checked total. fut.gg's lineups count no First Owner, so your own First Owner cards can
+  reach a grade with fewer buys.
+- After EA answers "too many requests" (521 or 429), market actions pause for 60 minutes, shared with the SBC
+  helper.
+- **Gallery Tokens** show in the header next to your coins and points (EA's own token balance). A click opens the
+  Gallery.
+
 ### Keyboard shortcuts
 
 You can always check the current keys in **Shortcuts** in the left menu. The window lists every shortcut with its key,
@@ -230,6 +284,8 @@ A panel above Reset and Search on Search the Transfer Market. It repeats the sea
 - SBC Auto fill keeps its checked prices, the cooldown end time and the bought players waiting in Unassigned in
   the page's `localStorage`.
 - `declarativeContent`: greys out the toolbar icon outside the Web App.
+- `https://www.fut.gg/*`: reads the FUT Gallery set list, bonus tags and set lineups from fut.gg's public Gallery,
+  tags and set pages. They are kept in `chrome.storage.local` with the Gallery scans and the First Owner marks.
 - The scripts run only on `https://www.ea.com/ea-sports-fc/ultimate-team/web-app/*`. Most of them run in the page itself, so they can use the Web App's own services.
 
 ## Project layout
@@ -237,7 +293,7 @@ A panel above Reset and Search on Search the Transfer Market. It repeats the sea
 | File | Purpose |
 |---|---|
 | `manifest.json` | Extension manifest (Manifest V3) |
-| `src/background.js` | Toolbar icon active only on the Web App |
+| `src/background.js` | Toolbar icon active only on the Web App; FUT Gallery set list, bonus tags and set lineups from fut.gg |
 | `src/storage-bridge.js` | Gives the page scripts access to `chrome.storage.local` |
 | `src/wide-mode.js` | Grid and Wide toggles, squad card sizing, market tab labels |
 | `src/content.css` | All styles |
@@ -252,6 +308,7 @@ A panel above Reset and Search on Search the Transfer Market. It repeats the sea
 | `src/transfer-list.js` | Transfer List profit labels |
 | `src/sbc-helper.js` | SBC Auto fill |
 | `src/player-lock.js` | Lock for SBC |
+| `src/gallery.js` | FUT Gallery window, scans, buying missing cards, Gallery Token balance in the header |
 | `src/store-packs.js` | My Packs count and filter |
 | `icons/` | Toolbar and extension icons |
 | `docs/screenshots/` | Images used in this README |

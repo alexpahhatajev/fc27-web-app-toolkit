@@ -74,7 +74,7 @@
     return { lowest, count, searches, partial: true };
   }
 
-  // Also used by sniper.js to price a card it bought.
+  // Also used by sniper.js to price a card it bought and by gallery.js to price a missing Gallery card.
   window.fc27FindLowest = findLowest;
 
   const el = (tag, className, text) => {

@@ -9,6 +9,14 @@
 //        -> { source: "fc27-ext", id, offMarket } (players without any listing, { [player id]: time seen }).
 //           { source: "fc27-page", id, type: "locks:get" | "locks:set", locks }
 //        -> { source: "fc27-ext", id, locks } (cards kept out of SBC Auto fill, { [item id]: { name, rating } }).
+//           { source: "fc27-page", id, type: "gallery:catalogue", force }
+//        -> { source: "fc27-ext", id, catalogue } (FUT Gallery sets from fut.gg, fetched by background.js).
+//           { source: "fc27-page", id, type: "gallery:get" | "gallery:merge", personaId, scans }
+//        -> { source: "fc27-ext", id, scans } (Gallery scan results per query, { [query key]: { at, items } }).
+//           { source: "fc27-page", id, type: "gallery:lineups", path: "laliga/sevilla-fc" }
+//        -> { source: "fc27-ext", id, lineups } (fut.gg's cheapest lineup per grade for one set, from background.js).
+//           { source: "fc27-page", id, type: "gallery:owners", personaId, owners }
+//        -> { source: "fc27-ext", id, owners } (First Owner per card definition, { [definitionId]: 1 | 0 }; 1 stays 1).
 (() => {
   const HISTORY_KEY = "matchHistory";
   const SHORTCUTS_KEY = "shortcuts";
@@ -17,6 +25,8 @@
   const OFF_MARKET_KEY = "offMarket";
   const OFF_MARKET_DAYS = 7;
   const LOCKS_KEY = "lockedPlayers";
+  const GALLERY_KEY = "galleryScans";
+  const OWNERS_KEY = "galleryOwners";
 
   async function history(msg) {
     const stored = (await chrome.storage.local.get(HISTORY_KEY))[HISTORY_KEY] || {};
@@ -66,6 +76,39 @@
     return { locks: (await chrome.storage.local.get(LOCKS_KEY))[LOCKS_KEY] || {} };
   }
 
+  async function galleryCatalogue(msg) {
+    return { catalogue: await chrome.runtime.sendMessage({ type: "gallery:catalogue", force: !!msg.force }) };
+  }
+
+  // Scan results per persona; a merge replaces the queries it names and keeps the others.
+  async function galleryScans(msg) {
+    const stored = (await chrome.storage.local.get(GALLERY_KEY))[GALLERY_KEY] || {};
+    const scans = stored[msg.personaId] || {};
+    if (msg.type === "gallery:merge") {
+      Object.assign(scans, msg.scans || {});
+      stored[msg.personaId] = scans;
+      await chrome.storage.local.set({ [GALLERY_KEY]: stored });
+    }
+    return { scans };
+  }
+
+  async function galleryLineups(msg) {
+    return { lineups: await chrome.runtime.sendMessage({ type: "gallery:lineups", path: msg.path }) };
+  }
+
+  // First Owner per card definition and persona: a card once seen as First Owner stays First Owner.
+  async function galleryOwners(msg) {
+    const stored = (await chrome.storage.local.get(OWNERS_KEY))[OWNERS_KEY] || {};
+    const owners = stored[msg.personaId] || {};
+    const changes = Object.entries(msg.owners || {}).filter(([def, fo]) => owners[def] !== 1 && owners[def] !== fo);
+    if (changes.length) {
+      for (const [def, fo] of changes) owners[def] = fo;
+      stored[msg.personaId] = owners;
+      await chrome.storage.local.set({ [OWNERS_KEY]: stored });
+    }
+    return { owners };
+  }
+
   const handlers = {
     "history:get": history,
     "history:merge": history,
@@ -77,6 +120,11 @@
     "offmarket:merge": offMarket,
     "locks:get": locks,
     "locks:set": locks,
+    "gallery:catalogue": galleryCatalogue,
+    "gallery:get": galleryScans,
+    "gallery:merge": galleryScans,
+    "gallery:owners": galleryOwners,
+    "gallery:lineups": galleryLineups,
   };
 
   window.addEventListener("message", async (event) => {
