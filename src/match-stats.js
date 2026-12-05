@@ -267,20 +267,27 @@
     return { ...value, played: Math.max(value.won, value.seasonPlayed - before) };
   }
 
-  // Champions gives points per win and per loss, so wins are derived from points. There are no draws.
-  // A finished run or a stage not entered has no gamesPlayed in the server response, so nothing is saved.
+  // The raw hub body lists progress per stage in userProgress[{stageEventId, gamesPlayed, gamesWon}].
+  // A stage with no userProgress entry is not entered; a finished run has eventCompleted. There are no draws.
+  // Without the raw body, wins are derived from the entity's points (points per win and per loss).
   function parseChamps(ev) {
     if (!ev) return null;
     const stages = ev.stages || [];
     const stage = stages.find((s) => s.stageEventId === ev.currentStageId) || stages[0] || {};
+    const key = `${stage.stageEventId}:${stage.startTime}`;
+    const result = (won, played) => ({ key, value: { won, played }, maxGames: stage.maxGames, stage });
     if (champsRaw && champsRaw.eventCompleted) return { state: "done", stage };
-    if (champsRaw && champsRaw.gamesPlayed == null) return { state: "not entered", stage };
+    if (champsRaw) {
+      const progress = (champsRaw.userProgress || []).find((p) => p.stageEventId === stage.stageEventId);
+      if (progress && progress.gamesPlayed != null) return result(progress.gamesWon || 0, progress.gamesPlayed);
+      return { state: "not entered", stage };
+    }
     if (ev.gamesPlayed == null) return null;
     const played = ev.gamesPlayed;
     const perWin = stage.pointsPerWin || 1;
     const perLoss = stage.pointsPerLoss || 0;
     const won = perWin === perLoss ? 0 : Math.round((ev.currentPoints - perLoss * played) / (perWin - perLoss));
-    return { key: `${stage.stageEventId}:${stage.startTime}`, value: { won, played }, maxGames: stage.maxGames, stage };
+    return result(won, played);
   }
 
   // Squad Battles only reports games played and score.
